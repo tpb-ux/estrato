@@ -158,6 +158,14 @@ class Site:
         nav_all = "".join(f'<a href="/{s}/">{E(e["nome"])}</a>' for s, e in self.EDS.items())
         cols = "".join(f'<div><p class="fh">{E(col["titulo"])}</p>' + "".join(f'<a href="{u}">{E(n)}</a>' for n, u in col["links"]) + "</div>" for col in c.get("rodape", []))
         fcols = "".join(f'<details class="fcol" open><summary class="fh">{E(col["titulo"])}</summary>' + "".join(f'<a href="{u}">{E(n)}</a>' for n, u in col["links"]) + "</details>" for col in c.get("rodape", []))
+        # barra de seção (referência estrutural: exame.com mostra o nome da editoria e suas subseções no lugar do menu geral)
+        _seg = path.strip("/").split("/")[0] if path != "/" else ""
+        secbar = ""
+        if _seg in self.EDS:
+            _subs = "".join(f'<a href="{u}">{E(n)}</a>' for n, u in self.SUBMENU.get(_seg, []))
+            secbar = (f'<nav class="secbar" aria-label="Seção {E(self.EDS[_seg]["nome"])}"><div class="wrap"><a class="secbar-nome" href="/{_seg}/">{E(self.EDS[_seg]["nome"])}</a>'
+                      f'<div class="secbar-subs">{_subs}</div></div></nav>')
+        pg_art = og_type == "article"
         aviso = f'<div class="pre">{E(c["aviso_topo"])}</div>' if c.get("aviso_topo") else ""
         return f"""<!doctype html><html lang="{c.get('language', 'pt-BR')}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -170,8 +178,8 @@ class Site:
 <div class="hleft"><button class="burger" id="mn-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="mn-drawer"><span></span><span></span><span></span></button><a class="hsearch" href="/busca/" aria-label="Buscar"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></div>
 <a class="logo" href="/"><img src="/static/logo.svg" alt="{E(c['site_name'])}" width="200" height="40"></a>
 <div class="hright"><a class="hassinar" href="/rss.xml">RSS</a><a class="hentrar" href="/busca/">Buscar</a></div></div>
-<nav class="ed" aria-label="Editorias"><div class="wrap"><a class="{'pill' if path == '/' else ''}" href="/">Início</a>{nav_ed}{extra}{f'<details class="dd"><summary>{E(menu.get("rotulo_dropdown", "Referência"))}</summary><div class="ddm">{refs}</div></details>' if refs else ''}</div></nav>
-<div class="faixa"><div class="wrap"><p><strong>{E(c['site_name'])}</strong> {E(c['tagline'])}</p><a href="/dados/">Dados abertos</a></div></div></header>
+{secbar if secbar else f'<nav class="ed" aria-label="Editorias"><div class="wrap"><a class="{'pill' if path == '/' else ''}" href="/">Início</a>{nav_ed}{extra}{f'<details class="dd"><summary>{E(menu.get("rotulo_dropdown", "Referência"))}</summary><div class="ddm">{refs}</div></details>' if refs else ''}</div></nav>'}
+{'' if pg_art else f'<div class="faixa"><div class="wrap"><p><strong>{E(c["site_name"])}</strong> {E(c["tagline"])}</p><a href="/dados/">Dados abertos</a></div></div>'}</header>
 <div class="drawer" id="mn-drawer" hidden><div class="dpanel" role="dialog" aria-modal="true" aria-label="Menu"><button class="dclose" id="mn-close" aria-label="Fechar menu">×</button>
 <p class="fh">Editorias</p><a href="/">Início</a>{nav_all}<p class="fh">{E(menu.get("rotulo_dropdown", "Referência"))}</p>{refs}</div></div>
 <script>(function(){{var b=document.getElementById('mn-btn'),d=document.getElementById('mn-drawer'),c=document.getElementById('mn-close');
@@ -179,9 +187,9 @@ function o(x){{d.hidden=!x;b.setAttribute('aria-expanded',x);document.body.style
 b.onclick=function(){{o(d.hidden)}};c.onclick=function(){{o(false)}};d.onclick=function(e){{if(e.target===d)o(false)}};
 document.addEventListener('keydown',function(e){{if(e.key==='Escape'&&!d.hidden)o(false)}});
 var a=document.querySelector('nav.ed a.on,nav.ed a.pill');if(a&&a.scrollIntoView&&innerWidth<860)a.scrollIntoView({{inline:'center',block:'nearest'}});
-document.addEventListener('click',function(e){{var x=document.querySelector('details.dd[open]');if(x&&!x.contains(e.target))x.open=false}})}})();if(innerWidth<=860)document.querySelectorAll('details.fcol').forEach(function(x){{x.open=false}});</script>
+document.addEventListener('click',function(e){{var x=document.querySelector('details.dd[open]');if(x&&!x.contains(e.target))x.open=false}})}})();</script>
 <main class="wrap" id="conteudo">{body}</main><footer><div class="wrap fgrid"><div class="fcol fsobre"><p class="fbrand"><img src="/static/logo.svg" alt="{E(c['site_name'])}" width="200" height="40"></p><p>{E(c['tagline'])}</p></div>{fcols}</div>
-<div class="wrap fbot">© {dt.date.today().year} {E(c['site_name'])}{(' · ' + E((c.get('empresa') or {}).get('razao_social', ''))) if (c.get('empresa') or {}).get('razao_social') else ''}{(' · <a href="mailto:' + E(c['empresa']['email']) + '">' + E(c['empresa']['email']) + '</a>') if (c.get('empresa') or {}).get('email') else ''}{(' · <a href="' + E(c['empresa']['instagram']) + '" rel="me noopener" target="_blank">Instagram</a>') if (c.get('empresa') or {}).get('instagram') else ''}</div></footer></body></html>"""
+<div class="wrap fbot">© {dt.date.today().year} {E(c['site_name'])}{(' · ' + E((c.get('empresa') or {}).get('razao_social', ''))) if (c.get('empresa') or {}).get('razao_social') else ''}{(' · <a href="mailto:' + E(c['empresa']['email']) + '">' + E(c['empresa']['email']) + '</a>') if (c.get('empresa') or {}).get('email') else ''}{(' · <a href="' + E(c['empresa']['instagram']) + '" rel="me noopener" target="_blank">Instagram</a>') if (c.get('empresa') or {}).get('instagram') else ''}</div></footer><script>if(innerWidth<=860)document.querySelectorAll('details.fcol').forEach(function(x){{x.open=false}});</script></body></html>"""
 
     def write(self, path, txt, *, idx=True, familia="paginas", lastmod=None, image=None, faq_min=None, minw=False):
         """Grava a página e registra a URL. idx=False => noindex,follow (fora de sitemap/busca)."""

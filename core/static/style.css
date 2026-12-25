@@ -362,3 +362,29 @@ footer{background:var(--fundo-suave);color:#393939;margin-top:64px;font-size:14p
 /* celulares estreitos: a barra de editorias fica sempre abaixo do cabeçalho */
 @media(max-width:860px){header.top{display:block}nav.ed{display:block;width:100%}nav.ed .wrap{width:100%}}
 .mn-g .linha{display:none}
+
+
+/* Barra de seção (editorias, subseções e matérias): nome da editoria em serifada + subseções à direita */
+.secbar{background:#fff;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)}
+.secbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:66px}
+.secbar-nome{font-family:var(--serif);font-weight:700;font-size:24px;line-height:32px;color:var(--tinta);white-space:nowrap}
+.secbar-subs{display:flex;align-items:center;justify-content:flex-end;gap:28px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.secbar-subs a{font-size:12px;line-height:16px;font-weight:700;text-transform:uppercase;letter-spacing:.2px;color:var(--tinta);white-space:nowrap;padding:8px 0}
+.secbar-subs a:hover{box-shadow:inset 0 -3px 0 var(--lima)}
+@media(max-width:860px){
+ .secbar .wrap{flex-direction:column;align-items:stretch;gap:0;padding-top:12px;padding-bottom:0}
+ .secbar-nome{font-size:22px;line-height:28px}
+ .secbar-subs{justify-content:flex-end;gap:20px;min-height:40px}
+}
+/* botões do topo: link de texto com sublinhado lima + botão pílula, como na referência */
+.hassinar{background:transparent;padding:4px 0;border-radius:0;box-shadow:inset 0 -3px 0 var(--lima)}
+/* editoria: o nome já aparece na barra de seção; evita título duplicado */
+.pg-ed .ed-titulo{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0;border:0}
+.pg-ed .ed-pagina{padding-top:24px}
+/* matéria: título maior, como na referência */
+@media(min-width:861px){article.post h1{font-size:40px;line-height:48px}}
+/* ajustes: subseções roláveis a partir da esquerda no celular; menos espaço vazio no topo da editoria */
+@media(max-width:860px){.secbar-subs{justify-content:flex-start}}
+.pg-ed .ed-pagina{margin-top:0;padding-top:28px}
+.pg-ed .ed-pagina>.chips.small{display:none}
+@media(max-width:860px){.pg-ed .ed-pagina{padding-top:20px}}
