@@ -86,7 +86,7 @@ def _sync_se_houver_fonte(S):
         return
     import runpy
     try:
-        runpy.run_path(str(script), run_name="__main__")
+        runpy.run_path(str(script), run_name="__sync__")  # __main__ chamava sys.exit(0) e encerrava o build antes da home
     except Exception as e:
         print(f"instablog: sync ignorado ({e})")
 

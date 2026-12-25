@@ -10,7 +10,7 @@ nicho: politica
 # Para voltar ao noindex total (emergência): noindex_global: true. No servidor, esvaziar o snippet nginx de X-Robots-Tag só no momento do deploy (OPERACAO_VPS.md, seção 9).
 noindex_global: false
 publisher_logo: /static/logo.png
-tema: {cor: "#8A4B08", cor2: "#6E3B05", escuro: "#1B2430"}
+tema: {cor: "#C6FF00", cor2: "#A6D600", escuro: "#161616"}   # layout editorial: lima neon no lugar do vermelho da referência (premissa: o repo não tinha lima; cor anterior #8A4B08)
 modulos: [core.modulos.glossario, parlamentares, partidos, votacoes, proposicoes, colegiados, cotas, emendas, executivo, financas, presidencia, perguntas, explica, agenda, linha_do_tempo, quem_e_quem, calendario, checagem, mapas, local, bairros, prefeitos, midia, dados_abertos, subcategorias, instablog]
 qualidade:
   min_faqs: 5                 # hubs, institucionais e glossário

@@ -37,6 +37,31 @@ def sec(small, big, link=None, tag="h2"):
     t = f"<span>{E(small)}</span><strong>{E(big)}</strong>"
     return f'<{tag} class="st">{f"<a href={chr(34)}{link}{chr(34)}>{t}</a>" if link else t}</{tag}>'
 
+def _chapeu(S, p):
+    return f'<span class="chapeu"><a href="/{p["editoria"]}/">{E(S.EDS[p["editoria"]]["nome"])}</a></span>'
+
+def _quando(p):
+    d = p["data"]; agora = dt.datetime.now(BRT)
+    h = (agora - d).total_seconds() / 3600
+    if 0 <= h < 1: t = "Há menos de 1 hora"
+    elif 0 <= h < 24: t = f"Há {int(h)} hora" + ("s" if int(h) > 1 else "")
+    elif 0 <= h < 48: t = "Há um dia"
+    elif 0 <= h < 24 * 7: t = f"Há {int(h // 24)} dias"
+    else: t = f"{d:%d/%m/%Y}"
+    return f'<time class="quando" datetime="{d.isoformat()}">{t}</time>'
+
+def card_ed(S, p, h="h2", grande=False):
+    """Card de editoria no estilo da grade editorial: foto, chapéu, tempo relativo e título serifado."""
+    return (f'<article class="ce{" ce-g" if grande else ""}"><a class="ce-img" href="{p["url"]}" tabindex="-1" aria-hidden="true">{img(S, p, "(max-width: 860px) 100vw, 400px", grande)}</a>'
+            f'<div class="ce-txt">{_chapeu(S, p)}{_quando(p)}<{h}><a href="{p["url"]}">{E(p["titulo"])}</a></{h}>'
+            + (f'<p class="ce-linha">{E(p["resumo"])}</p>' if grande and p.get("resumo") else "") + "</div></article>")
+
+def lateral_recentes(S, posts, excluir=(), n=6, titulo="Mais recentes"):
+    ps = [p for p in posts if p["url"] not in excluir][:n]
+    if not ps: return ""
+    return (f'<aside class="lateral"><h2 class="tt-sec">{E(titulo)}</h2><ol class="mr-lista mr-vert">' + "".join(
+        f'<li><span class="mr-n" aria-hidden="true">{i:02d}</span><h3><a href="{q["url"]}">{E(q["titulo"])}</a></h3></li>' for i, q in enumerate(ps, 1)) + "</ol></aside>")
+
 def faq_editoria(S, e, ps):
     c = S.CFG; fts = sorted({p.get("fonte") for p in ps if p.get("fonte")}) or [f["nome"] for f in yaml.safe_load((S.ROOT / "feeds.yaml").read_text())["feeds"]][:5]
     return [(f"O que a editoria {e['nome']} do {c['site_name']} cobre?", E(e.get("descricao", f"Notícias de {e['nome']}."))),
@@ -193,7 +218,9 @@ def main(root):
     except Exception as ex: print("Imagens: migração não executada:", ex)
     AUT = autores.carregar(S)
     posts = [p for p in load_posts(S) if autores.publicavel(p, AUT)]
-    if S.OUT.exists(): shutil.rmtree(S.OUT)
+    if S.OUT.is_symlink():  # public pode ser link para outro disco (prévia local); limpa só o conteúdo
+        for _c in S.OUT.iterdir(): shutil.rmtree(_c) if _c.is_dir() and not _c.is_symlink() else _c.unlink()
+    elif S.OUT.exists(): shutil.rmtree(S.OUT)
     core_static = Path(__file__).parent / "static"
     shutil.copytree(core_static, S.OUT / "static")
     for d in (S.ROOT / "static",):
@@ -237,7 +264,9 @@ def main(root):
         cred = (f'<figcaption>Foto: ' + (f'<a href="{E(p["link"])}" target="_blank" rel="nofollow noopener">{E(p["imagem_credito"])}</a>' if p.get("link") else E(p["imagem_credito"])) + (f' (<a href="{E(p["imagem_licenca"])}" target="_blank" rel="noopener">licença</a>)' if p.get("imagem_licenca") else "") + '</figcaption>') if p.get("imagem_credito") else ""
         b = (f'<article class="post"><div class="kick"><a href="/{p["editoria"]}/">{E(S.EDS[p["editoria"]]["nome"])}</a></div><h1>{E(p["titulo"])}</h1>'
              f'<p class="meta">Publicado em <time datetime="{p["data"].isoformat()}">{p["data"]:%d/%m/%Y %H:%M}</time>{" · Fonte: " + E(p["fonte"]) if p.get("fonte") else ""}</p>'
-             f'<figure class="cover">{img(S, p, "(max-width: 800px) 100vw, 760px", True, "cover")}{cred}</figure>{p["html"]}</article>')
+             f'<figure class="cover">{img(S, p, "(max-width: 800px) 100vw, 760px", True, "cover")}{cred}</figure>{p["html"]}</article>'
+             + lateral_recentes(S, posts, excluir=(p["url"],)))
+        b = f'<div class="art-grid">{b}</div>'
         S.write(p["url"], S.page(p["titulo"], p.get("resumo", "") or p["titulo"], p["url"], b, og_img=S.BASE + p["imagem"], og_type="article", jsonld=ld, robots="noindex,follow"), idx=False, familia="artigos")
     # módulos do nicho (antes da home, para a home poder linkar seus hubs)
     sys.path.insert(0, str(S.ROOT))
@@ -261,8 +290,13 @@ def main(root):
         subs = "".join(f'<a class="chip" href="{l}">{E(n)}</a>' for n, l in sl) if sl else "".join(f'<span class="chip">{E(x)}</span>' for x in e.get("sub", []))
         if s == "estados" and any(k.startswith("/estados/") and k.count("/") == 3 and len(k) == 12 for k in S.urls):
             subs += '</div><h2 id="ufs">Os 27 estados</h2><div class="chips small">' + "".join(f'<a class="chip" href="{k}">{E(S.urls[k]["title"].split(" (")[0])}</a>' for k in sorted((k for k in S.urls if k.startswith("/estados/") and len(k) == 12), key=lambda k: S.urls[k]["title"]))
-        inner = "".join(card(S, p, "h2") for p in ps[:40]) or '<p class="vazio">Ainda não há matérias nesta editoria. A coleta automática roda a cada 30 minutos.</p>'
-        b = f'<section class="blk">{sec("Editoria", e["nome"], tag="h1")}<p class="lead">{E(e.get("descricao", ""))}</p><div class="chips small">{subs}</div><div class="grid">{inner}</div></section>'
+        if ps:
+            topo = '<div class="ed-topo">' + card_ed(S, ps[0], "h2", True) + '<div class="ed-lado">' + "".join(card_ed(S, p, "h2") for p in ps[1:4]) + "</div></div>"
+            resto_ed = ps[4:40]
+            inner = topo + (('<div class="ed-grade">' + "".join(card_ed(S, p, "h2") for p in resto_ed) + "</div>") if resto_ed else "")
+        else:
+            inner = '<p class="vazio">Ainda não há matérias nesta editoria. A coleta automática roda a cada 30 minutos.</p>'
+        b = f'<section class="blk ed-pagina"><h1 class="ed-titulo">{E(e["nome"])}</h1><p class="lead">{E(e.get("descricao", ""))}</p><div class="chips small">{subs}</div>{inner}</section>' 
         S.write(f"/{s}/", S.page(f"{e['nome']}: notícias | {S.CFG['site_name']}", e.get("descricao", e["nome"]), f"/{s}/", b, faqs=faq_editoria(S, e, ps), crumbs=[(e["nome"], f"/{s}/")],
                                   jsonld=S.itemlist([(p["titulo"], p["url"]) for p in ps])), lastmod=(ps[0]["data"].date().isoformat() if ps else None))
     # home
