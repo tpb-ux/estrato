@@ -140,6 +140,8 @@ nav.ed a,nav.ed .dd{flex:0 0 auto}nav.ed a.xtra{display:none}
 @font-face{font-family:"IBM Plex Sans";src:url(/static/fonts/ibm-plex-sans-var.woff2) format("woff2");font-weight:100 700;font-style:normal;font-display:swap}
 @font-face{font-family:"IBM Plex Serif";src:url(/static/fonts/ibm-plex-serif-regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"IBM Plex Serif";src:url(/static/fonts/ibm-plex-serif-bold.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+/* Wordmark do logo: DM Serif Display (SIL OFL 1.1), fonte livre mais próxima do logotipo da exame.com. O logo em si é SVG com os contornos convertidos em curvas, então esta fonte fica hospedada como referência e para uso em texto. */
+@font-face{font-family:"DM Serif Display";src:url(/static/fonts/dm-serif-display-regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 :root{--lima:#C6FF00;--tinta:#161616;--cinza:#6f6f6f;--linha:#e0e0e0;--fundo-suave:#f6f7f8;--serif:"IBM Plex Serif",Georgia,"Times New Roman",serif;--sans:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
 html{font-family:var(--sans)}
 body{color:var(--tinta);font-family:var(--sans);background:#fff}
@@ -172,7 +174,7 @@ nav.ed a.on{color:var(--tinta);box-shadow:inset 0 -3px 0 var(--lima)}
 .faixa a{font-size:16px;font-weight:700;text-transform:uppercase;white-space:nowrap}
 @media(max-width:860px){
  .hrow{height:64px;grid-template-columns:1fr auto 1fr}
- .hleft{gap:16px}.logo img{height:36px}.hassinar{display:none}
+ .hleft{gap:16px}.logo img{height:32px}.hassinar{display:none}
  .hentrar{height:36px;padding:0 16px;font-size:14px}
  nav.ed .wrap{height:48px;justify-content:flex-start;gap:22px;overflow-x:auto;scrollbar-width:none}
  nav.ed .wrap::-webkit-scrollbar{display:none}
@@ -388,3 +390,6 @@ footer{background:var(--fundo-suave);color:#393939;margin-top:64px;font-size:14p
 .pg-ed .ed-pagina{margin-top:0;padding-top:28px}
 .pg-ed .ed-pagina>.chips.small{display:none}
 @media(max-width:860px){.pg-ed .ed-pagina{padding-top:20px}}
+/* Wordmark nova (minúsculas, mais larga): reduz no celular estreito para não encostar no botão Buscar */
+@media(max-width:380px){.logo img{height:28px}}
+@media(max-width:340px){.logo img{height:24px}}

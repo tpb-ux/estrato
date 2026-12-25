@@ -176,7 +176,7 @@ class Site:
 <meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{E(img)}"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{ld}</script></head><body class="{'pg-home' if path == '/' else 'pg-ed' if path.strip('/').split('/')[0] in self.EDS and path.count('/') == 2 else 'pg-art' if og_type == 'article' else 'pg'}">{aviso}<header class="top"><div class="wrap hrow">
 <div class="hleft"><button class="burger" id="mn-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="mn-drawer"><span></span><span></span><span></span></button><a class="hsearch" href="/busca/" aria-label="Buscar"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></div>
-<a class="logo" href="/"><img src="/static/logo.svg" alt="{E(c['site_name'])}" width="200" height="40"></a>
+<a class="logo" href="/"><img src="/static/logo.svg" alt="{E(c['site_name'])}" width="210" height="40"></a>
 <div class="hright"><a class="hassinar" href="/rss.xml">RSS</a><a class="hentrar" href="/busca/">Buscar</a></div></div>
 {secbar if secbar else f'<nav class="ed" aria-label="Editorias"><div class="wrap"><a class="{'pill' if path == '/' else ''}" href="/">Início</a>{nav_ed}{extra}{f'<details class="dd"><summary>{E(menu.get("rotulo_dropdown", "Referência"))}</summary><div class="ddm">{refs}</div></details>' if refs else ''}</div></nav>'}
 {'' if pg_art else f'<div class="faixa"><div class="wrap"><p><strong>{E(c["site_name"])}</strong> {E(c["tagline"])}</p><a href="/dados/">Dados abertos</a></div></div>'}</header>
@@ -188,7 +188,7 @@ b.onclick=function(){{o(d.hidden)}};c.onclick=function(){{o(false)}};d.onclick=f
 document.addEventListener('keydown',function(e){{if(e.key==='Escape'&&!d.hidden)o(false)}});
 var a=document.querySelector('nav.ed a.on,nav.ed a.pill');if(a&&a.scrollIntoView&&innerWidth<860)a.scrollIntoView({{inline:'center',block:'nearest'}});
 document.addEventListener('click',function(e){{var x=document.querySelector('details.dd[open]');if(x&&!x.contains(e.target))x.open=false}})}})();</script>
-<main class="wrap" id="conteudo">{body}</main><footer><div class="wrap fgrid"><div class="fcol fsobre"><p class="fbrand"><img src="/static/logo.svg" alt="{E(c['site_name'])}" width="200" height="40"></p><p>{E(c['tagline'])}</p></div>{fcols}</div>
+<main class="wrap" id="conteudo">{body}</main><footer><div class="wrap fgrid"><div class="fcol fsobre"><p class="fbrand"><img src="/static/logo.svg" alt="{E(c['site_name'])}" width="210" height="40"></p><p>{E(c['tagline'])}</p></div>{fcols}</div>
 <div class="wrap fbot">© {dt.date.today().year} {E(c['site_name'])}{(' · ' + E((c.get('empresa') or {}).get('razao_social', ''))) if (c.get('empresa') or {}).get('razao_social') else ''}{(' · <a href="mailto:' + E(c['empresa']['email']) + '">' + E(c['empresa']['email']) + '</a>') if (c.get('empresa') or {}).get('email') else ''}{(' · <a href="' + E(c['empresa']['instagram']) + '" rel="me noopener" target="_blank">Instagram</a>') if (c.get('empresa') or {}).get('instagram') else ''}</div></footer><script>if(innerWidth<=860)document.querySelectorAll('details.fcol').forEach(function(x){{x.open=false}});</script></body></html>"""
 
     def write(self, path, txt, *, idx=True, familia="paginas", lastmod=None, image=None, faq_min=None, minw=False):
