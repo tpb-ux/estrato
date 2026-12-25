@@ -189,7 +189,7 @@ def _set_isbasedon(h, url):
 def _org_ethics(h, ethics_url):
     def rep(m):
         s = m.group(1)
-        if '"NewsMediaOrganization"' not in s or '"ethicsPolicy"' in s:
+        if '"NewsMediaOrganization"' not in s:
             return m.group(0)
         try:
             d = json.loads(s)
@@ -198,12 +198,25 @@ def _org_ethics(h, ethics_url):
         itens = d.get("@graph", [d]) if isinstance(d, dict) else d
         for it in itens if isinstance(itens, list) else []:
             if isinstance(it, dict) and it.get("@type") == "NewsMediaOrganization" and str(it.get("@id", "")).startswith("https://estrato.com.br/#org"):
+                base_org = "https://estrato.com.br"
+                it.setdefault("publishingPrinciples", base_org + "/politica-editorial/")
+                it.setdefault("correctionsPolicy", base_org + "/correcoes/")
                 it["ethicsPolicy"] = ethics_url
-                it.setdefault("masthead", it.get("url", "").rstrip("/") + "/expediente/")
+                it.setdefault("masthead", base_org + "/expediente/")
+                cps = it.get("contactPoint")
+                cps = cps if isinstance(cps, list) else ([cps] if isinstance(cps, dict) else [])
+                for cp in cps:
+                    if isinstance(cp, dict) and not cp.get("url"):
+                        cp["url"] = base_org + ("/privacidade/" if "data protection" in str(cp.get("contactType", "")) else "/contato/")
+                if not cps:
+                    it["contactPoint"] = [{"@type": "ContactPoint", "contactType": "editorial", "email": "redacao@estrato.com.br",
+                                           "url": base_org + "/contato/", "availableLanguage": "pt-BR"}]
+                elif cps is not it.get("contactPoint"):
+                    it["contactPoint"] = cps
         return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False) + "</script>"
     return re.sub(r'<script type="application/ld\+json">(.*?)</script>', rep, h, flags=re.S)
 
-REVISAO_GERAL = False  # esta fase mexe só na assinatura das matérias
+REVISAO_GERAL = True  # fase 2: revisão autoral geral (institucionais, rodapé, frases do corpo)
 
 FRASES_MATERIA = [
     (re.compile(r"O comunicado foi coletado pelo Estrato nesta ([^;<]+);"), r"O comunicado foi divulgado nesta \1;"),
@@ -211,6 +224,9 @@ FRASES_MATERIA = [
      "A pauta foi selecionada pela Redação Estrato por sua relevância pública e por ter fonte identificável."),
     (re.compile(r"\b1 matéria\(s\) relacionada\(s\)"), "1 matéria relacionada"),
     (re.compile(r"\b(\d+) matéria\(s\) relacionada\(s\)"), r"\1 matérias relacionadas"),
+    (re.compile(r"\b1 matéria\(s\) classificada\(s\)"), "1 matéria classificada"),
+    (re.compile(r"\b(\d+) matéria\(s\) classificada\(s\)"), r"\1 matérias classificadas"),
+    (re.compile(r", arquivo gerado em (\d\d/\d\d/\d{4})"), r", arquivo publicado em \1"),
     (re.compile(r"das pautas coletadas"), "das pautas publicadas"),
     (re.compile(r",\s*</p>"), "</p>"),
     (re.compile(r"indicado na seção Fontes desta matéria\s*</p>"), "indicado na seção Fontes desta matéria.</p>"),
@@ -308,7 +324,12 @@ def materia(h, path=""):
 
     # legenda da imagem
     fonte_leg = fonte
-    propria = (not fonte) or fonte.lower() in PROPRIAS
+    if mf:
+        propria = (not fonte) or fonte.lower() in PROPRIAS
+    else:
+        # página já processada (a linha "Fonte:" saiu): matéria própria se a citação do JSON-LD é a Redação Estrato
+        mc = re.search(r'"citation":\s*\{"@type":\s*"CreativeWork",\s*"name":\s*"([^"]*)"', h)
+        propria = bool(mc) and _texto(mc.group(1)).lower() in PROPRIAS
     if propria:
         fs = _fontes_da_secao(art)
         fonte_leg = fs[0] if fs else ""
@@ -323,7 +344,10 @@ def materia(h, path=""):
     # linha de crédito no fim do corpo, antes de tags, relacionados internos e </article>
     mh1 = re.search(r"<h1[^>]*>(.*?)</h1>", art, re.S)
     url_conteudo = link_do_conteudo(path, mh1.group(1) if mh1 else "")
-    if "credito-fonte" not in art:
+    if propria:
+        # matéria própria: sem a linha "Com informações de"
+        art = re.sub(r'<p class="credito-fonte"[^>]*>.*?</p>\s*', '', art, flags=re.S)
+    if "credito-fonte" not in art and not propria:
         if propria:
             fontes = _fontes_da_secao(art)
         else:
