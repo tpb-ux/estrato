@@ -575,6 +575,7 @@ GERAIS = [
     (re.compile(r"a página é refeita a cada coleta"), "a página é refeita a cada atualização"),
     (re.compile(r"Respostas geradas por código a partir dos dados oficiais"), "Respostas elaboradas a partir dos dados oficiais"),
     (re.compile(r"Redação do Estrato"), "Redação Estrato"),
+    (re.compile(r"\bredação do Estrato"), "Redação Estrato"),
 ]
 
 # "coleta em dd/mm/aaaa" e "data de coleta" em páginas de dados: vira "atualizado em" / "data de atualização"
